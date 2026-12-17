@@ -18,7 +18,8 @@ anthropic_api_key = os.getenv("ANTHROPIC_API_KEY", "")
 
 
 assert claude_model, "Error: CLAUDE_MODEL cannot be empty. Update .env"
-assert anthropic_api_key, (
+bridge_enabled = os.getenv("CLAUDE_CODE_BRIDGE_ENABLED", "").lower() == "true"
+assert bridge_enabled or anthropic_api_key, (
     "Error: ANTHROPIC_API_KEY cannot be empty. Update .env"
 )
 
