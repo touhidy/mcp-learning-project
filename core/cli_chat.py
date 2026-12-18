@@ -19,7 +19,15 @@ class CliChat(Chat):
         self.doc_client: MCPClient = doc_client
 
     async def list_prompts(self) -> list[Prompt]:
-        return await self.doc_client.list_prompts()
+        # Prompts from every connected server, remembering which server owns each one.
+        prompts: list[Prompt] = []
+        self._prompt_owner: dict[str, Tuple[MCPClient, Prompt]] = {}
+        for client in self.clients.values():
+            for prompt in await client.list_prompts():
+                if prompt.name not in self._prompt_owner:
+                    self._prompt_owner[prompt.name] = (client, prompt)
+                    prompts.append(prompt)
+        return prompts
 
     async def list_docs_ids(self) -> list[str]:
         return await self.doc_client.read_resource("docs://documents")
@@ -55,9 +63,23 @@ class CliChat(Chat):
         words = query.split()
         command = words[0].replace("/", "")
 
-        messages = await self.doc_client.get_prompt(
-            command, {"doc_id": words[1]}
-        )
+        if not hasattr(self, "_prompt_owner"):
+            await self.list_prompts()
+        if command not in self._prompt_owner:
+            raise ValueError(f"Unknown command: /{command}")
+
+        # Map the words after the command to the prompt's arguments, in order.
+        client, prompt = self._prompt_owner[command]
+        arg_names = [a.name for a in (prompt.arguments or [])]
+        args = dict(zip(arg_names, words[1:]))
+        missing = [
+            a.name for a in (prompt.arguments or [])
+            if a.required and a.name not in args
+        ]
+        if missing:
+            raise ValueError(f"/{command} needs: {', '.join(missing)}")
+
+        messages = await client.get_prompt(command, args)
 
         self.messages += convert_prompt_messages_to_message_params(messages)
         return True

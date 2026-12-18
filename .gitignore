@@ -52,3 +52,6 @@ desktop.ini
 
 # Claude Code local settings
 .claude/settings.local.json
+
+# Runtime data for report_server.py (sample data is created on first run)
+reports.json

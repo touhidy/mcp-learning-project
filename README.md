@@ -109,3 +109,26 @@ To fully implement the MCP features:
 ### Linting and Typing Check
 
 There are no lint or type checks implemented.
+
+## Team Daily Reports (`report_server.py`)
+
+A second MCP server for end-of-day team reports. Each entry has a member, task name, short description, status (`pending`, `in_progress`, `review`, `done`) and a percent from 0 to 100. Reports are saved in `reports.json`; 3 sample entries (one per day for the last 3 days) are created on the first run (delete the file to reset it).
+
+Run it alongside the document server:
+
+```bash
+uv run main.py report_server.py
+```
+
+- Tools: `submit_report`, `list_reports`, `status_counts`
+- Resources: `reports://today`, `reports://member/{name}`
+- Commands: `/daily_summary [YYYY-MM-DD]`, `/progress_report [days]`
+
+Things to try in the chat:
+
+- `Add my report: I'm Touhid, Report server, done 100%`
+- `How many tasks are in review today?`
+- `/daily_summary`
+- `/progress_report 7`
+
+Test the server alone with the MCP Inspector: `uv run mcp dev report_server.py`
